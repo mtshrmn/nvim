@@ -117,3 +117,39 @@ vim.api.nvim_create_autocmd("FileType", {
     vim.opt_local.fillchars = { eob = " " }
   end,
 })
+
+vim.api.nvim_create_autocmd("LspAttach", {
+  callback = function(args)
+    local buf = args.buf
+    local client = vim.lsp.get_client_by_id(args.data.client_id)
+    local map = function(keys, func, desc)
+      vim.keymap.set("n", keys, func, { buffer = buf, desc = desc })
+    end
+
+    map("gd", function() require("telescope.builtin").lsp_definitions({ show_line = false }) end, "Go to definition")
+    map("gD", vim.lsp.buf.declaration, "Go to declaration")
+    map("gr", function() require("telescope.builtin").lsp_references({ show_line = false }) end, "Go to references")
+    map("gI", function() require("telescope.builtin").lsp_implementations({ show_line = false }) end, "Go to implementation")
+    map("gy", function() require("telescope.builtin").lsp_type_definitions({ show_line = false }) end, "Go to type definition")
+    map("K", vim.lsp.buf.hover, "Hover documentation")
+    map("gK", vim.lsp.buf.signature_help, "Signature help")
+    map("<leader>la", vim.lsp.buf.code_action, "Code action")
+    map("<leader>lr", vim.lsp.buf.rename, "Rename symbol")
+    map("<leader>lf", function() vim.lsp.buf.format { async = true } end, "Format buffer")
+    map("<leader>ll", vim.diagnostic.open_float, "Line diagnostics")
+    map("<leader>lq", vim.diagnostic.setloclist, "Quickfix diagnostics")
+    map("<leader>lwa", vim.lsp.buf.add_workspace_folder, "Add workspace folder")
+    map("<leader>lwr", vim.lsp.buf.remove_workspace_folder, "Remove workspace folder")
+    map("<leader>lwl", function()
+      vim.notify(vim.inspect(vim.lsp.buf.list_workspace_folders()), vim.log.levels.INFO, { title = "Workspaces" })
+    end, "List workspace folders")
+
+    if client and client.supports_method("textDocument/codeLens") then
+      map("<leader>lL", vim.lsp.codelens.run, "Run CodeLens")
+      vim.api.nvim_create_autocmd({ "BufEnter", "CursorHold", "InsertLeave" }, {
+        buffer = buf,
+        callback = vim.lsp.codelens.refresh,
+      })
+    end
+  end,
+})

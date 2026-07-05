@@ -3,6 +3,7 @@ return {
   { "echasnovski/mini.bufremove",  lazy = true },
   { "MunifTanjim/nui.nvim",        lazy = true },
   { "nvim-tree/nvim-web-devicons", lazy = true },
+  { "Slotos/telescope-lsp-handlers.nvim", lazy = false},
 
   {
     "NMAC427/guess-indent.nvim",
@@ -63,6 +64,12 @@ return {
         { "<leader>S",  group = "Session" },
         { "<leader>t",  group = "Terminal" },
         { "<leader>u",  group = "UI" },
+      { "gd", desc = "Go to definition" },
+      { "gD", desc = "Go to declaration" },
+      { "gr", desc = "Go to references" },
+      { "gI", desc = "Go to implementation" },
+      { "gy", desc = "Go to type definition" },
+      { "gK", desc = "Go to signature help" },
       }
     end,
   },

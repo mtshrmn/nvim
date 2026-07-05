@@ -1,9 +1,41 @@
+vim.keymap.del("n", "grr")
+vim.keymap.del("n", "gri")
+vim.keymap.del("n", "gra")
+vim.keymap.del("n", "grn")
+vim.keymap.del("n", "grt")
+vim.keymap.del("n", "grx")
+
 local map = vim.keymap.set
 
 -- ─── helper: buffer utilities (replaces astronvim.utils.buffer) ──────────────
 
+local function get_listed_bufs()
+  local bufs = {}
+  for _, b in ipairs(vim.api.nvim_list_bufs()) do
+    if vim.api.nvim_buf_is_valid(b) and vim.bo[b].buflisted then
+      bufs[#bufs + 1] = b
+    end
+  end
+  return bufs
+end
+
+local function get_visual_order_bufs()
+  local ok, bufferline = pcall(require, "bufferline")
+  if ok then
+    local ok2, elements = pcall(function() return bufferline.get_elements().elements end)
+    if ok2 and elements and #elements > 0 then
+      local bufs = {}
+      for _, el in ipairs(elements) do
+        if el.id then bufs[#bufs + 1] = el.id end
+      end
+      if #bufs > 0 then return bufs end
+    end
+  end
+  return get_listed_bufs()
+end
+
 local function buf_nav(count)
-  local bufs = vim.t.bufs or vim.api.nvim_list_bufs()
+  local bufs = get_visual_order_bufs()
   local cur  = vim.api.nvim_get_current_buf()
   for i, b in ipairs(bufs) do
     if b == cur then
@@ -76,7 +108,7 @@ end, { desc = "Close all buffers" })
 
 map("n", "<leader>bl", function()
   local cur = vim.api.nvim_get_current_buf()
-  local bufs = vim.t.bufs or vim.api.nvim_list_bufs()
+  local bufs = get_visual_order_bufs()
   for _, b in ipairs(bufs) do
     if b == cur then break end
     local ok, br = pcall(require, "mini.bufremove")
@@ -86,7 +118,7 @@ end, { desc = "Close all buffers to the left" })
 
 map("n", "<leader>br", function()
   local cur   = vim.api.nvim_get_current_buf()
-  local bufs  = vim.t.bufs or vim.api.nvim_list_bufs()
+  local bufs  = get_visual_order_bufs()
   local found = false
   for _, b in ipairs(bufs) do
     if found then

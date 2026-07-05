@@ -1,34 +1,30 @@
--- shared on_attach used by all LSP servers
 local function on_attach(client, bufnr)
+
+  vim.notify("on_attach: " .. client.name, vim.log.levels.INFO)
   local map = function(keys, func, desc)
     vim.keymap.set("n", keys, func, { buffer = bufnr, desc = desc })
   end
-
   -- navigation
   map("gd", vim.lsp.buf.definition, "Go to definition")
   map("gD", vim.lsp.buf.declaration, "Go to declaration")
   map("gr", vim.lsp.buf.references, "Go to references")
   map("gI", vim.lsp.buf.implementation, "Go to implementation")
   map("gy", vim.lsp.buf.type_definition, "Go to type definition")
-
   -- hover / signature
   map("K", vim.lsp.buf.hover, "Hover documentation")
   map("gK", vim.lsp.buf.signature_help, "Signature help")
-
   -- actions
   map("<leader>la", vim.lsp.buf.code_action, "Code action")
   map("<leader>lr", vim.lsp.buf.rename, "Rename symbol")
   map("<leader>lf", function() vim.lsp.buf.format { async = true } end, "Format buffer")
   map("<leader>ll", vim.diagnostic.open_float, "Line diagnostics")
   map("<leader>lq", vim.diagnostic.setloclist, "Quickfix diagnostics")
-
   -- workspace
   map("<leader>lwa", vim.lsp.buf.add_workspace_folder, "Add workspace folder")
   map("<leader>lwr", vim.lsp.buf.remove_workspace_folder, "Remove workspace folder")
   map("<leader>lwl", function()
     vim.notify(vim.inspect(vim.lsp.buf.list_workspace_folders()), vim.log.levels.INFO, { title = "Workspaces" })
   end, "List workspace folders")
-
   -- codelens
   if client.supports_method "textDocument/codeLens" then
     map("<leader>lL", vim.lsp.codelens.run, "Run CodeLens")
@@ -151,12 +147,16 @@ return {
       "mason.nvim",
       "mason-lspconfig.nvim",
       "hrsh7th/cmp-nvim-lsp",
+      "nvim-telescope/telescope.nvim",
+      "Slotos/telescope-lsp-handlers.nvim",
     },
     config = function()
       setup_diagnostics()
       vim.lsp.config("*", {
         capabilities = require("cmp_nvim_lsp").default_capabilities(),
       })
+
+      require'telescope-lsp-handlers'.setup()
     end,
   },
 
